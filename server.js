@@ -55,32 +55,71 @@ app.get("/.well-known/apple-app-site-association", (_req, res) => {
   });
 });
 
-// 2. Fallback page when the app is NOT installed on the iPhone
+// // 2. Fallback page when the app is NOT installed on the iPhone
+// app.get("/cut", (req, res) => {
+//   const propertyId = escapeHtml(req.query.propertyId || "");
+//   const cardType = escapeHtml(req.query.cardType || "");
+//   const room = escapeHtml(req.query.room || "");
+//   const safeDownloadUrl = escapeHtml(APP_DOWNLOAD_URL);
+
+//   res.status(200).send(`<!doctype html>
+// <html lang="en">
+//   <head>
+//     <meta charset="utf-8" />
+//     <meta name="viewport" content="width=device-width, initial-scale=1" />
+//     <title>Cardkey Samso Demo — Install App</title>
+//   </head>
+//   <body style="font-family: -apple-system, BlinkMacSystemFont, sans-serif; padding: 24px; max-width: 480px; margin: 0 auto;">
+//     <h2>Key Card Encoding Link</h2>
+//     <p><strong>Property ID:</strong> ${propertyId || "N/A"}</p>
+//     <p><strong>Card Type:</strong> ${cardType || "N/A"}</p>
+//     <p><strong>Room:</strong> ${room || "N/A"}</p>
+//     <p>If the app did not open automatically, install or open the app below:</p>
+//     <a href="${safeDownloadUrl}" style="display:inline-block;padding:12px 18px;background:#007aff;color:#fff;text-decoration:none;border-radius:8px;font-weight:600;">
+//       Get / Open App
+//     </a>
+//   </body>
+// </html>`);
+// });
+
+
+// 2. Fallback page when opened in an in-app browser (e.g. Gmail) or when app is NOT installed
 app.get("/cut", (req, res) => {
   const propertyId = escapeHtml(req.query.propertyId || "");
   const cardType = escapeHtml(req.query.cardType || "");
   const room = escapeHtml(req.query.room || "");
   const safeDownloadUrl = escapeHtml(APP_DOWNLOAD_URL);
 
+  const queryIndex = req.originalUrl.indexOf("?");
+  const queryString = queryIndex >= 0 ? req.originalUrl.slice(queryIndex) : "";
+  const safeDeepLink = escapeHtml(`cardkeysamso://cut${queryString}`);
+
   res.status(200).send(`<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Cardkey Samso Demo — Install App</title>
+    <title>Cardkey Samso Demo — Open App</title>
   </head>
   <body style="font-family: -apple-system, BlinkMacSystemFont, sans-serif; padding: 24px; max-width: 480px; margin: 0 auto;">
     <h2>Key Card Encoding Link</h2>
     <p><strong>Property ID:</strong> ${propertyId || "N/A"}</p>
     <p><strong>Card Type:</strong> ${cardType || "N/A"}</p>
     <p><strong>Room:</strong> ${room || "N/A"}</p>
-    <p>If the app did not open automatically, install or open the app below:</p>
-    <a href="${safeDownloadUrl}" style="display:inline-block;padding:12px 18px;background:#007aff;color:#fff;text-decoration:none;border-radius:8px;font-weight:600;">
-      Get / Open App
-    </a>
+    <p>Tap below to open your key card in the app:</p>
+    <p>
+      <a href="${safeDeepLink}" style="display:inline-block;padding:12px 18px;background:#007aff;color:#fff;text-decoration:none;border-radius:8px;font-weight:600;">
+        Open Cardkey Samso Demo
+      </a>
+    </p>
+    <p style="margin-top:20px;font-size:14px;color:#475569;">
+      Don't have the app installed yet? <a href="${safeDownloadUrl}">Download on the App Store</a>
+    </p>
   </body>
 </html>`);
 });
+
+
 
 // 3. Simple Web UI with two buttons: Encode Ultralight C & Encode Ultralight AES
 app.get("/ui", (_req, res) => {
