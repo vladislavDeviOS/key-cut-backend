@@ -21,12 +21,14 @@ const PRESETS = {
     cardType: "ultralight_c",
     dataToWrite:
       "GdQtCfLIqEiCQggVkVCTIUZrO0CNDYIQh+0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAz2FSp6EB1lvmv7k8RavJHuK0vnHMU+Ab4jfF6hRGAqWmzb6zYVFhzS06MctOnt4+gjCWJhA+R7RFXqunJ8zoWz6ND2tLuzB9",
-    defaultKeyHex: "425245414B4D454946594F5543414E213000"
+    defaultKeyHex: "425245414B4D454946594F5543414E213000",
+    customKeyBase64: "2oBINLAoitzaTuDarMxUlgoA"
   },
   ultralight_aes: {
     cardType: "ultralight_aes",
     dataToWrite: "",
-    defaultKeyHex: ""
+    defaultKeyHex: "",
+    customKeyBase64: ""
   }
 };
 
@@ -54,34 +56,6 @@ app.get("/.well-known/apple-app-site-association", (_req, res) => {
     }
   });
 });
-
-// // 2. Fallback page when the app is NOT installed on the iPhone
-// app.get("/cut", (req, res) => {
-//   const propertyId = escapeHtml(req.query.propertyId || "");
-//   const cardType = escapeHtml(req.query.cardType || "");
-//   const room = escapeHtml(req.query.room || "");
-//   const safeDownloadUrl = escapeHtml(APP_DOWNLOAD_URL);
-
-//   res.status(200).send(`<!doctype html>
-// <html lang="en">
-//   <head>
-//     <meta charset="utf-8" />
-//     <meta name="viewport" content="width=device-width, initial-scale=1" />
-//     <title>Cardkey Samso Demo — Install App</title>
-//   </head>
-//   <body style="font-family: -apple-system, BlinkMacSystemFont, sans-serif; padding: 24px; max-width: 480px; margin: 0 auto;">
-//     <h2>Key Card Encoding Link</h2>
-//     <p><strong>Property ID:</strong> ${propertyId || "N/A"}</p>
-//     <p><strong>Card Type:</strong> ${cardType || "N/A"}</p>
-//     <p><strong>Room:</strong> ${room || "N/A"}</p>
-//     <p>If the app did not open automatically, install or open the app below:</p>
-//     <a href="${safeDownloadUrl}" style="display:inline-block;padding:12px 18px;background:#007aff;color:#fff;text-decoration:none;border-radius:8px;font-weight:600;">
-//       Get / Open App
-//     </a>
-//   </body>
-// </html>`);
-// });
-
 
 // 2. Fallback page when opened in an in-app browser (e.g. Gmail) or when app is NOT installed
 app.get("/cut", (req, res) => {
@@ -118,8 +92,6 @@ app.get("/cut", (req, res) => {
   </body>
 </html>`);
 });
-
-
 
 // 3. Simple Web UI with two buttons: Encode Ultralight C & Encode Ultralight AES
 app.get("/ui", (_req, res) => {
@@ -198,7 +170,7 @@ app.get("/ui", (_req, res) => {
 
 // 4. API endpoint: builds Universal Link with card parameters and emails it
 app.post("/send-key-link", async (req, res) => {
-  const { email, propertyId, cardType, room, dataToWrite, defaultKeyHex } = req.body ?? {};
+  const { email, propertyId, cardType, room, dataToWrite, defaultKeyHex, customKeyBase64 } = req.body ?? {};
 
   if (!email || !propertyId || !cardType) {
     return res.status(400).json({
@@ -216,6 +188,7 @@ app.post("/send-key-link", async (req, res) => {
   const preset = PRESETS[normalizedType];
   const resolvedDataToWrite = dataToWrite ?? preset.dataToWrite;
   const resolvedDefaultKeyHex = defaultKeyHex ?? preset.defaultKeyHex;
+  const resolvedCustomKeyBase64 = customKeyBase64 ?? preset.customKeyBase64;
 
   const cutUrl = new URL(`${BASE_URL}/cut`);
   cutUrl.searchParams.set("propertyId", String(propertyId));
@@ -228,6 +201,9 @@ app.post("/send-key-link", async (req, res) => {
   }
   if (resolvedDefaultKeyHex) {
     cutUrl.searchParams.set("defaultKeyHex", String(resolvedDefaultKeyHex));
+  }
+  if (resolvedCustomKeyBase64) {
+    cutUrl.searchParams.set("customKeyBase64", String(resolvedCustomKeyBase64));
   }
 
   const link = cutUrl.toString();
