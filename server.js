@@ -26,9 +26,9 @@ const PRESETS = {
   },
   ultralight_aes: {
     cardType: "ultralight_aes",
-    dataToWrite: "",
+    dataToWrite: "D891F22AEAB16C8BAFB759E8E59EFB62DC53D1FFD0051334",
     defaultKeyHex: "",
-    customKeyBase64: ""
+    customKeyBase64: "396D742749D16F5B97271FABB0798B0B"
   }
 };
 
